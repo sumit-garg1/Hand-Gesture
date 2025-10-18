@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hand Gesture Control</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00c6ff;
+      --secondary: #0072ff;
+      --dark: #0f2027;
+      --darker: #0a161b;
+      --light: #ffffff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-hover: rgba(255, 255, 255, 0.15);
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--dark), #203a43, #2c5364);
+      color: var(--light);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      width: 100%;
+    }
+    
+    h1 {
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-size: 2.8rem;
+    }
+    
+    .subtitle {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .main-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      width: 100%;
+      max-width: 1400px;
+    }
+    
+    .camera-section {
+      flex: 1;
+      min-width: 300px;
+      max-width: 640px;
+    }
+    
+    .info-section {
+      flex: 1;
+      min-width: 300px;
+      max-width: 600px;
+    }
+    
+    #output {
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      margin-bottom: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    #output:hover {
+      border-color: var(--primary);
+      box-shadow: 0 15px 30px rgba(0, 198, 255, 0.2);
+    }
+    
+    .gesture-display {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 25px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .gesture-display:hover {
+      background: var(--card-hover);
+      transform: translateY(-5px);
+    }
+    
+    .gesture-text {
+      font-size: 1.3rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    
+    #gesture {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .btn-custom {
+      border-radius: 50px;
+      padding: 12px 30px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      border: none;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-start {
+      background: linear-gradient(to right, #00b09b, #96c93d);
+      color: white;
+    }
+    
+    .btn-stop {
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      color: white;
+    }
+    
+    .btn-custom:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    
+    .card {
+      border-radius: 15px;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      height: 100%;
+      backdrop-filter: blur(10px);
+    }
+    
+    .card:hover {
+      background: var(--card-hover);
+      transform: translateY(-8px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    }
+    
+    .card-body {
+      padding: 25px;
+      text-align: center;
+    }
+    
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+    
+    .card-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+    
+    .card-text {
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .instructions {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 25px;
+      margin-top: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .instructions h3 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+    
+    .instructions ol {
+      padding-left: 20px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .instructions li {
+      margin-bottom: 10px;
+    }
+    
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #ff4b2b;
+      animation: pulse 2s infinite;
+    }
+    
+    .status-dot.active {
+      background-color: #96c93d;
+    }
+    
+    @keyframes pulse {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(150, 201, 61, 0.7);
+      }
+      
+      70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgba(150, 201, 61, 0);
+      }
+      
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(150, 201, 61, 0);
+      }
+    }
+    
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    
+    @media (max-width: 768px) {
+      .main-container {
+        flex-direction: column;
+      }
+      
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      #output {
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Hand Gesture Control</h1>
+    <p class="subtitle">Control your computer with simple hand gestures. Show one of the gestures below to the camera to trigger actions.</p>
+  </div>
+
+  <div class="main-container">
+    <div class="camera-section">
+      <img id="output" src="" alt="Gesture Camera"/>
+      
+      <div class="gesture-display">
+        <div class="gesture-text">Detected Gesture:</div>
+        <div id="gesture">---</div>
+        <div class="status-indicator">
+          <div class="status-dot"></div>
+          <span>Camera Off</span>
+        </div>
+      </div>
+      
+      <div class="controls">
+        <button id="startBtn" class="btn btn-custom btn-start">
+          <i class="fas fa-play-circle"></i> Start Detection
+        </button>
+        <button id="stopBtn" class="btn btn-custom btn-stop">
+          <i class="fas fa-stop-circle"></i> Stop Detection
+        </button>
+      </div>
+    </div>
+    
+    <div class="info-section">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card text-light">
+              <div class="card-body">
+                <div class="card-icon">☝️</div>
+                <h5 class="card-title">Index Finger</h5>
+                <p class="card-text">Opens YouTube in your default browser</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card text-light">
+              <div class="card-body">
+                <div class="card-icon">✌️</div>
+                <h5 class="card-title">Index + Middle</h5>
+                <p class="card-text">Opens Google search in your browser</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card text-light">
+              <div class="card-body">
+                <div class="card-icon">🤟</div>
+                <h5 class="card-title">Three Fingers</h5>
+                <p class="card-text">Opens Notepad application</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card text-light">
+              <div class="card-body">
+                <div class="card-icon">🖐️</div>
+                <h5 class="card-title">Open Palm</h5>
+                <p class="card-text">Resets gesture detection</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="instructions">
+        <h3>How to Use</h3>
+        <ol>
+          <li>Click "Start Detection" to enable your camera</li>
+          <li>Position your hand clearly in the camera view</li>
+          <li>Show one of the gestures above to trigger the action</li>
+          <li>Use the "Stop Detection" button to turn off the camera</li>
+          <li>Each gesture will only trigger once until you reset with an open palm</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Hand Gesture Control System &copy; 2023 | Powered by AI</p>
+  </footer>
+
+  <video id="video" autoplay style="display:none;"></video>
+
+  <script>
+    const video = document.getElementById('video');
+    const output = document.getElementById('output');
+    const gestureSpan = document.getElementById('gesture');
+    const statusDot = document.querySelector('.status-dot');
+    const statusText = document.querySelector('.status-indicator span');
+    let intervalId = null;
+    let lastGesture = "Reset";  // last gesture for debounce
+
+    function getCSRFToken() {
+      return document.cookie.split('; ')
+          .find(row => row.startsWith('csrftoken='))
+          ?.split('=')[1];
+    }
+
+    function updateStatus(isActive) {
+      if (isActive) {
+        statusDot.classList.add('active');
+        statusText.textContent = 'Camera Active';
+      } else {
+        statusDot.classList.remove('active');
+        statusText.textContent = 'Camera Off';
+      }
+    }
+
+    function captureAndSend() {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      const dataURL = canvas.toDataURL('image/jpeg');
+
+      fetch('/process_frame/', {
+          method: 'POST',
+          headers: { "X-CSRFToken": getCSRFToken(),
+          'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'frame=' + encodeURIComponent(dataURL)
+      })
+      .then(res => res.json())
+      .then(data => {
+          output.src = data.image;
+          gestureSpan.textContent = data.gesture;
+
+          // Debounce logic: app only triggers on new gesture
+          if (["YouTube", "Google", "Notepad"].includes(data.gesture)) {
+            if (lastGesture === "Reset" || lastGesture !== data.gesture) {
+              lastGesture = data.gesture; // mark as triggered
+            } else {
+              // Prevent repeated open
+              gestureSpan.textContent = lastGesture + " (already opened)";
+            }
+          } else if (data.gesture === "Reset") {
+            lastGesture = "Reset"; // ready for next gesture
+          }
+      });
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+        video.srcObject = stream;
+        if (!intervalId) intervalId = setInterval(captureAndSend, 200);
+        updateStatus(true);
+      });
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      clearInterval(intervalId);
+      intervalId = null;
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+      }
+      output.src = "";
+      gestureSpan.textContent = "---";
+      lastGesture = "Reset";
+      updateStatus(false);
+    });
+  </script>
+</body>
+</html>
